@@ -48,7 +48,10 @@ Crie um arquivo `.env.local` na raiz do projeto:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=sua_url_do_supabase
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_chave_anonima
+SUPABASE_SERVICE_ROLE_KEY=sua_chave_service_role
 ```
+
+**Importante:** A `SUPABASE_SERVICE_ROLE_KEY` é necessária para funcionalidades administrativas como remoção de usuários. Você pode encontrá-la no dashboard do Supabase em Settings > API > service_role key (mantenha esta chave segura e nunca a exponha no cliente).
 
 4. Execute as migrations no Supabase:
 - Acesse o SQL Editor no dashboard do Supabase
@@ -76,6 +79,7 @@ O aplicativo pode ser facilmente deployado na [Vercel](https://vercel.com):
 2. Configure as variáveis de ambiente:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY` (necessária para remoção de usuários)
 3. Configure as URLs de redirecionamento no Supabase
 4. Deploy automático a cada push!
 

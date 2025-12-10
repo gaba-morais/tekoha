@@ -42,6 +42,7 @@ export default function UsuariosPage() {
     role: "padrao" as Role,
   });
   const [message, setMessage] = useState<string | null>(null);
+  const [messageType, setMessageType] = useState<"success" | "error" | null>(null);
 
   const isAdmin = useMemo(() => sessionRole === "adm", [sessionRole]);
 
@@ -85,6 +86,7 @@ export default function UsuariosPage() {
       role: usuario.role,
     });
     setMessage(null);
+    setMessageType(null);
   }
 
   function canEdit(usuario: Usuario) {
@@ -94,6 +96,7 @@ export default function UsuariosPage() {
   async function salvarEdicao() {
     if (!editing) return;
     setMessage(null);
+    setMessageType(null);
     const { error } = await supabase
       .from("usuarios")
       .update({
@@ -105,6 +108,7 @@ export default function UsuariosPage() {
 
     if (error) {
       setMessage(translateSupabaseError(error));
+      setMessageType("error");
       return;
     }
 
@@ -116,21 +120,34 @@ export default function UsuariosPage() {
       ),
     );
     setEditing(null);
+    setMessage("Alterações salvas com sucesso!");
+    setMessageType("success");
   }
 
   async function remover(usuario: Usuario) {
+    if (!confirm(`Remover o usuário "${usuario.nome || usuario.email}"? Esta ação não pode ser desfeita.`)) {
+      return;
+    }
+    
     setMessage(null);
-    const { error } = await supabase
-      .from("usuarios")
-      .delete()
-      .eq("id", usuario.id);
+    setMessageType(null);
+    
+    // Chamar API route que deleta tanto da tabela usuarios quanto do auth.users
+    const response = await fetch(`/api/usuarios/${usuario.id}`, {
+      method: "DELETE",
+    });
 
-    if (error) {
-      setMessage(translateSupabaseError(error));
+    const data = await response.json();
+
+    if (!response.ok) {
+      setMessage(data.error || "Erro ao remover usuário");
+      setMessageType("error");
       return;
     }
 
     setUsuarios((prev) => prev.filter((u) => u.id !== usuario.id));
+    setMessage("Usuário removido com sucesso.");
+    setMessageType("success");
   }
 
   if (loading) {
@@ -162,9 +179,15 @@ export default function UsuariosPage() {
       </div>
 
       {message && (
-        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div
+          className={`rounded-md px-3 py-2 text-sm ${
+            messageType === "success"
+              ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+              : "bg-destructive/10 text-destructive"
+          }`}
+        >
           {message}
-        </p>
+        </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
