@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Package, FileText, Bell, Settings, HelpCircle, ArrowRight } from "lucide-react";
+import { Package, FileText, Bell, Settings, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -264,7 +264,7 @@ export default function InicioPage() {
           </CardContent>
         </Card>
 
-        {role === "adm" ? (
+        {role === "adm" && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -284,68 +284,8 @@ export default function InicioPage() {
               ))}
             </CardContent>
           </Card>
-        ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <HelpCircle className="h-5 w-5" />
-                Ajuda
-              </CardTitle>
-              <CardDescription>Entenda o propósito do Tekoha</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm text-muted-foreground">
-              <p>
-                Tekoha organiza demandas e recursos das comunidades indígenas,
-                facilita avisos internos e dá visibilidade rápida no início.
-              </p>
-              <ul className="list-disc space-y-1 pl-4">
-                <li>Demandas: acompanhe o que precisa ser feito.</li>
-                <li>Recursos: controle o que existe e o que falta.</li>
-                <li>Avisos: comunicados simples para todos.</li>
-                <li>Perfil: ajuste seu nome e faça logout.</li>
-              </ul>
-              <Button variant="outline" asChild>
-                <Link href="/perfil">
-                  Ir para perfil
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
         )}
       </div>
-
-      {role === "adm" && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <HelpCircle className="h-5 w-5" />
-                Ajuda
-              </CardTitle>
-              <CardDescription>Entenda o propósito do Tekoha</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm text-muted-foreground">
-              <p>
-                Tekoha organiza demandas e recursos das comunidades indígenas,
-                facilita avisos internos e dá visibilidade rápida no início.
-              </p>
-              <ul className="list-disc space-y-1 pl-4">
-                <li>Demandas: acompanhe o que precisa ser feito.</li>
-                <li>Recursos: controle o que existe e o que falta.</li>
-                <li>Avisos: comunicados simples para todos.</li>
-                <li>Perfil: ajuste seu nome e faça logout.</li>
-              </ul>
-              <Button variant="outline" asChild>
-                <Link href="/perfil">
-                  Ir para perfil
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      )}
     </div>
   );
 }

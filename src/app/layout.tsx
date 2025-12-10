@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import Link from "next/link";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 
@@ -35,8 +36,14 @@ export default function RootLayout({
           <div className="flex min-h-screen flex-col">
             <Navbar />
             <main className="flex-1 bg-background">{children}</main>
-            <footer className="border-t bg-card py-6 text-center text-sm text-muted-foreground">
-              Feito com respeito às comunidades — Tekoha
+            <footer className="border-t bg-card py-6">
+              <div className="container flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-muted-foreground">
+                <span>Feito com respeito às comunidades — Tekoha</span>
+                <span className="hidden sm:inline">•</span>
+                <Link href="/ajuda" className="hover:text-foreground transition-colors">
+                  Ajuda
+                </Link>
+              </div>
             </footer>
           </div>
         </ThemeProvider>
