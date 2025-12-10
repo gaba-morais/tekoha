@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 type DemandaStatus = "aberta" | "andamento" | "concluida";
 
@@ -58,7 +59,7 @@ export default function NovaDemandaPage() {
     });
 
     if (error) {
-      setMessage(error.message);
+      setMessage(translateSupabaseError(error));
       setSaving(false);
       return;
     }

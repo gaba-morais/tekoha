@@ -17,7 +17,8 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
+    async function checkAuth() {
+      const { data } = await supabase.auth.getSession();
       const session = data.session;
       if (!session) {
         setIsAuthed(false);
@@ -31,7 +32,25 @@ export function Navbar() {
         .eq("id", session.user.id)
         .single();
       setRole((perfil?.role as Role) ?? null);
+    }
+
+    checkAuth();
+
+    // Listener para mudanças de autenticação
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        setIsAuthed(false);
+        setRole(null);
+      } else {
+        checkAuth();
+      }
     });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   const links = useMemo(() => {
@@ -60,46 +79,58 @@ export function Navbar() {
   return (
     <header className="border-b bg-card sticky top-0 z-50">
       <div className="container flex h-14 items-center justify-between">
-        <Link href="/" className="text-lg font-semibold text-primary">
+        <Link href={isAuthed ? "/inicio" : "/"} className="text-lg font-semibold text-primary">
           Tekoha
         </Link>
         
         <div className="flex items-center gap-2">
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-4 text-sm font-medium">
-            {links.shared.map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-foreground"
-                >
-                  <Icon className="h-4 w-4" />
-                  {link.label}
-                </Link>
-              );
-            })}
-            {links.admin.length > 0 && (
-              <>
-                <div className="h-6 w-px bg-border" />
-                <span className="text-xs text-muted-foreground font-normal">Admin</span>
-                {links.admin.map((link) => {
-                  const Icon = link.icon;
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-foreground"
-                    >
-                      <Icon className="h-4 w-4" />
-                      {link.label}
-                    </Link>
-                  );
-                })}
-              </>
-            )}
-          </nav>
+          {isAuthed ? (
+            <nav className="hidden md:flex items-center gap-4 text-sm font-medium">
+              {links.shared.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-foreground"
+                  >
+                    <Icon className="h-4 w-4" />
+                    {link.label}
+                  </Link>
+                );
+              })}
+              {links.admin.length > 0 && (
+                <>
+                  <div className="h-6 w-px bg-border" />
+                  <span className="text-xs text-muted-foreground font-normal">Admin</span>
+                  {links.admin.map((link) => {
+                    const Icon = link.icon;
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-foreground"
+                      >
+                        <Icon className="h-4 w-4" />
+                        {link.label}
+                      </Link>
+                    );
+                  })}
+                </>
+              )}
+            </nav>
+          ) : (
+            <nav className="hidden md:flex items-center gap-4 text-sm font-medium">
+              <Link
+                href="/autenticacao"
+                className="flex items-center gap-2 text-foreground/80 transition-colors hover:text-foreground"
+              >
+                <User className="h-4 w-4" />
+                Entrar
+              </Link>
+            </nav>
+          )}
 
           {/* Theme Toggle */}
           <ThemeToggle />

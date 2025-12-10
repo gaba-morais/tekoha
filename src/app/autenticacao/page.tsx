@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 type Mode = "login" | "registrar";
 
@@ -24,21 +25,37 @@ export default function AutenticacaoPage() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
-        router.replace("/usuarios");
+        router.replace("/inicio");
       }
     });
   }, [router]);
 
   async function ensurePerfil(userId: string, userEmail: string) {
-    await supabase.from("usuarios").upsert(
-      {
+    // Verifica se o usuário já existe
+    const { data: existingUser } = await supabase
+      .from("usuarios")
+      .select("role")
+      .eq("id", userId)
+      .single();
+
+    if (existingUser) {
+      // Se já existe, atualiza apenas nome e email, preservando a role
+      await supabase
+        .from("usuarios")
+        .update({
+          email: userEmail,
+          nome: nome || userEmail,
+        })
+        .eq("id", userId);
+    } else {
+      // Se não existe, cria com role padrão
+      await supabase.from("usuarios").insert({
         id: userId,
         email: userEmail,
         nome: nome || userEmail,
         role: "padrao",
-      },
-      { onConflict: "id" },
-    );
+      });
+    }
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -59,7 +76,7 @@ export default function AutenticacaoPage() {
         if (user) {
           await ensurePerfil(user.id, user.email ?? email);
         }
-        router.replace("/usuarios");
+        router.replace("/inicio");
       } else {
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -70,11 +87,12 @@ export default function AutenticacaoPage() {
           await ensurePerfil(data.user.id, data.user.email ?? email);
         }
         setMessage("Cadastro criado. Você já está autenticado.");
-        router.replace("/usuarios");
+        router.replace("/inicio");
       }
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Não foi possível autenticar.";
+      const message = translateSupabaseError(
+        err instanceof Error ? err : "Não foi possível autenticar."
+      );
       setMessage(message);
     } finally {
       setLoading(false);
@@ -82,14 +100,16 @@ export default function AutenticacaoPage() {
   }
 
   return (
-    <div className="container flex max-w-xl flex-col gap-6 py-10">
+    <div className="container flex max-w-md flex-col gap-6 py-10">
       <Card>
-        <CardHeader>
-          <CardTitle>
-            {mode === "login" ? "Entrar" : "Registrar"} no Tekoha
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl">
+            {mode === "login" ? "Bem-vindo ao Tekoha" : "Criar conta"}
           </CardTitle>
-          <CardDescription>
-            Autenticação simples por e-mail e senha via Supabase.
+          <CardDescription className="mt-2">
+            {mode === "login" 
+              ? "Entre para acessar sua comunidade" 
+              : "Registre-se para participar da comunidade"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -129,40 +149,35 @@ export default function AutenticacaoPage() {
             </div>
 
             {message && (
-              <p className="rounded-md bg-secondary/10 px-3 py-2 text-sm text-secondary-foreground">
+              <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 {message}
               </p>
             )}
 
-            <div className="flex flex-wrap gap-3">
-              <Button type="submit" disabled={loading}>
+            <div className="space-y-3">
+              <Button type="submit" disabled={loading} className="w-full">
                 {loading
                   ? "Processando..."
                   : mode === "login"
                     ? "Entrar"
-                    : "Registrar"}
+                    : "Criar conta"}
               </Button>
               <Button
                 type="button"
-                variant="secondary"
-                onClick={() => setMode(mode === "login" ? "registrar" : "login")}
+                variant="ghost"
+                onClick={() => {
+                  setMode(mode === "login" ? "registrar" : "login");
+                  setMessage(null);
+                }}
+                className="w-full"
               >
                 {mode === "login"
-                  ? "Quero me registrar"
-                  : "Já tenho conta"}
+                  ? "Não tenho conta - Criar uma"
+                  : "Já tenho conta - Entrar"}
               </Button>
             </div>
           </form>
         </CardContent>
-      </Card>
-      <Card className="border-secondary/40 bg-secondary/5">
-        <CardHeader>
-          <CardTitle>Perfis</CardTitle>
-          <CardDescription>
-            Novos usuários começam como <strong>padrao</strong>. Um admin pode
-            promover para <strong>adm</strong> na página de usuários.
-          </CardDescription>
-        </CardHeader>
       </Card>
     </div>
   );

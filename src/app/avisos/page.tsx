@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 type Role = "padrao" | "adm";
 type Aviso = {
@@ -63,7 +64,7 @@ export default function AvisosPage() {
     if (!confirm(`Remover o aviso "${aviso.titulo}"?`)) return;
     const { error } = await supabase.from("avisos").delete().eq("id", aviso.id);
     if (error) {
-      alert(error.message);
+      alert(translateSupabaseError(error));
       return;
     }
     setAvisos((prev) => prev.filter((a) => a.id !== aviso.id));

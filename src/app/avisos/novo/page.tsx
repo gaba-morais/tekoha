@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 const supabase = getSupabaseClient();
 
@@ -68,7 +69,7 @@ export default function NovoAvisoPage() {
     });
 
     if (error) {
-      setMessage(error.message);
+      setMessage(translateSupabaseError(error));
       setSaving(false);
       return;
     }

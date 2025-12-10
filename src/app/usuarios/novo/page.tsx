@@ -15,9 +15,7 @@ export default function NovoUsuarioPage() {
         <CardHeader>
           <CardTitle>Novo usuário</CardTitle>
           <CardDescription>
-            Para manter a segurança, o cadastro de usuários acontece pela página
-            de Autenticação. Ao registrar um e-mail, o perfil é criado
-            automaticamente na tabela `usuarios`.
+            Para criar um novo usuário, utilize a página de Autenticação para registro.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex gap-3">
@@ -28,15 +26,6 @@ export default function NovoUsuarioPage() {
             <Link href="/usuarios">Voltar para lista</Link>
           </Button>
         </CardContent>
-      </Card>
-      <Card className="border-secondary/40 bg-secondary/5">
-        <CardHeader>
-          <CardTitle>Dica</CardTitle>
-          <CardDescription>
-            Se você for administrador, altere a role para <strong>adm</strong> na
-            lista de usuários após o cadastro.
-          </CardDescription>
-        </CardHeader>
       </Card>
     </div>
   );

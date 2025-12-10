@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 type Role = "padrao" | "adm";
 
@@ -94,7 +95,7 @@ export default function EditarUsuarioPage() {
       .eq("id", userId);
 
     if (error) {
-      setMessage(error.message);
+      setMessage(translateSupabaseError(error));
       return;
     }
 
@@ -171,7 +172,11 @@ export default function EditarUsuarioPage() {
             </select>
           </div>
           {message && (
-            <p className="rounded-md bg-secondary/10 px-3 py-2 text-sm text-secondary-foreground">
+            <p className={`rounded-md px-3 py-2 text-sm ${
+              message.includes("salvas") || message.includes("sucesso")
+                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                : "bg-destructive/10 text-destructive"
+            }`}>
               {message}
             </p>
           )}

@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 type Role = "padrao" | "adm";
 type Demanda = {
@@ -73,7 +74,7 @@ export default function DemandasPage() {
     if (!confirm(`Remover a demanda "${d.titulo}"?`)) return;
     const { error } = await supabase.from("demandas").delete().eq("id", d.id);
     if (error) {
-      alert(error.message);
+      alert(translateSupabaseError(error));
       return;
     }
     setDemandas((prev) => prev.filter((item) => item.id !== d.id));

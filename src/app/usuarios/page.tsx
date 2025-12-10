@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 type Role = "padrao" | "adm";
 
@@ -103,7 +104,7 @@ export default function UsuariosPage() {
       .eq("id", editing.id);
 
     if (error) {
-      setMessage(error.message);
+      setMessage(translateSupabaseError(error));
       return;
     }
 
@@ -125,7 +126,7 @@ export default function UsuariosPage() {
       .eq("id", usuario.id);
 
     if (error) {
-      setMessage(error.message);
+      setMessage(translateSupabaseError(error));
       return;
     }
 
@@ -144,20 +145,11 @@ export default function UsuariosPage() {
     <div className="container space-y-6 py-10">
       <Card className="border-primary/30 bg-primary/5">
         <CardHeader>
-          <CardTitle>Usuários</CardTitle>
+          <CardTitle>Usuários da Comunidade</CardTitle>
           <CardDescription>
-            Perfis com roles <strong>padrao</strong> ou <strong>adm</strong>. Para
-            criar novos usuários, use a página de Autenticação &gt; Registrar
-            (o perfil é criado automaticamente).
+            Gerencie os membros da comunidade. Novos usuários podem se registrar pela página de Autenticação.
           </CardDescription>
         </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
-          <p>
-            Você está logado como{" "}
-            <span className="font-semibold text-foreground">{sessionRole}</span>.
-            {isAdmin ? " Pode editar e remover qualquer pessoa." : " Só pode editar seus próprios dados."}
-          </p>
-        </CardContent>
       </Card>
 
       <div className="flex flex-wrap gap-3">
@@ -170,7 +162,7 @@ export default function UsuariosPage() {
       </div>
 
       {message && (
-        <p className="rounded-md bg-secondary/10 px-3 py-2 text-sm text-secondary-foreground">
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {message}
         </p>
       )}

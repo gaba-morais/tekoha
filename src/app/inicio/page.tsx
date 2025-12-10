@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Package, FileText, Bell, Settings, HelpCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,16 +22,19 @@ type Demanda = {
   status: string;
 };
 
-type RecursoResumo = {
-  quantidade_total: number;
-  quantidade_usada: number;
-};
-
 type Aviso = {
   id: string;
   titulo: string;
   corpo: string | null;
   publicado_em: string;
+};
+
+type Recurso = {
+  id: string;
+  titulo: string;
+  descricao: string | null;
+  quantidade_total: number;
+  quantidade_usada: number;
 };
 
 const supabase = getSupabaseClient();
@@ -41,18 +44,8 @@ export default function InicioPage() {
   const [role, setRole] = useState<Role>("padrao");
   const [minhasDemandas, setMinhasDemandas] = useState<Demanda[]>([]);
   const [avisos, setAvisos] = useState<Aviso[]>([]);
-  const [recursosResumo, setRecursosResumo] = useState<RecursoResumo | null>(
-    null,
-  );
+  const [recursos, setRecursos] = useState<Recurso[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const percentualDisponivel = useMemo(() => {
-    if (!recursosResumo) return 0;
-    const { quantidade_total, quantidade_usada } = recursosResumo;
-    if (quantidade_total <= 0) return 0;
-    const livre = Math.max(0, quantidade_total - quantidade_usada);
-    return Math.round((livre / quantidade_total) * 100);
-  }, [recursosResumo]);
 
   useEffect(() => {
     async function load() {
@@ -88,22 +81,21 @@ export default function InicioPage() {
         .limit(5);
       setAvisos(avisosList ?? []);
 
-      // Resumo de recursos
-      const { data: recursosAgg } = await supabase
+      // Recursos individuais
+      const { data: recursosList } = await supabase
         .from("recursos")
-        .select("quantidade_total, quantidade_usada");
-      if (recursosAgg && recursosAgg.length > 0) {
-        const totals = recursosAgg.reduce(
-          (acc, rec) => {
-            acc.quantidade_total += Number(rec.quantidade_total);
-            acc.quantidade_usada += Number(rec.quantidade_usada);
-            return acc;
-          },
-          { quantidade_total: 0, quantidade_usada: 0 },
+        .select("id, titulo, descricao, quantidade_total, quantidade_usada")
+        .order("criado_em", { ascending: false });
+      if (recursosList && recursosList.length > 0) {
+        setRecursos(
+          recursosList.map((r) => ({
+            ...r,
+            quantidade_total: Number(r.quantidade_total),
+            quantidade_usada: Number(r.quantidade_usada),
+          })),
         );
-        setRecursosResumo(totals);
       } else {
-        setRecursosResumo({ quantidade_total: 0, quantidade_usada: 0 });
+        setRecursos([]);
       }
 
       setLoading(false);
@@ -142,27 +134,6 @@ export default function InicioPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Package className="h-5 w-5" />
-              Recursos disponíveis
-            </CardTitle>
-            <CardDescription>% livre sobre total</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-4xl font-semibold">{percentualDisponivel}%</div>
-            <p className="text-sm text-muted-foreground">
-              {recursosResumo
-                ? `${Math.max(
-                    0,
-                    recursosResumo.quantidade_total - recursosResumo.quantidade_usada,
-                  )} de ${recursosResumo.quantidade_total} unidades livres`
-                : "Sem dados"}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5" />
               Suas demandas
             </CardTitle>
@@ -191,9 +162,7 @@ export default function InicioPage() {
             </Button>
           </CardContent>
         </Card>
-      </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -221,8 +190,81 @@ export default function InicioPage() {
             ))}
           </CardContent>
         </Card>
+      </div>
 
-        {role === "adm" && (
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Package className="h-5 w-5" />
+              Recursos disponíveis
+            </CardTitle>
+            <CardDescription>Lista de recursos da comunidade</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {recursos.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Nenhum recurso cadastrado.
+              </p>
+            )}
+            <div className="grid gap-3 md:grid-cols-2">
+              {recursos.map((r) => {
+                const disponivel = Math.max(0, r.quantidade_total - r.quantidade_usada);
+                const percentual =
+                  r.quantidade_total > 0
+                    ? Math.round((disponivel / r.quantidade_total) * 100)
+                    : 0;
+                return (
+                  <div
+                    key={r.id}
+                    className="rounded-md border border-border p-3 space-y-2"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 min-w-0">
+                        <span className="font-medium text-foreground">{r.titulo}</span>
+                        {r.descricao && (
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {r.descricao}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Disponível</span>
+                        <span className="font-semibold">
+                          {disponivel} / {r.quantidade_total}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className={`h-full transition-all ${
+                            percentual > 50
+                              ? "bg-green-500"
+                              : percentual > 25
+                                ? "bg-yellow-500"
+                                : "bg-red-500"
+                          }`}
+                          style={{ width: `${percentual}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {recursos.length > 0 && (
+              <Button variant="outline" asChild className="w-full">
+                <Link href="/recursos">
+                  Ver todos os recursos
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+
+        {role === "adm" ? (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -242,36 +284,68 @@ export default function InicioPage() {
               ))}
             </CardContent>
           </Card>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <HelpCircle className="h-5 w-5" />
+                Ajuda
+              </CardTitle>
+              <CardDescription>Entenda o propósito do Tekoha</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm text-muted-foreground">
+              <p>
+                Tekoha organiza demandas e recursos das comunidades indígenas,
+                facilita avisos internos e dá visibilidade rápida no início.
+              </p>
+              <ul className="list-disc space-y-1 pl-4">
+                <li>Demandas: acompanhe o que precisa ser feito.</li>
+                <li>Recursos: controle o que existe e o que falta.</li>
+                <li>Avisos: comunicados simples para todos.</li>
+                <li>Perfil: ajuste seu nome e faça logout.</li>
+              </ul>
+              <Button variant="outline" asChild>
+                <Link href="/perfil">
+                  Ir para perfil
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         )}
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <HelpCircle className="h-5 w-5" />
-              Ajuda
-            </CardTitle>
-            <CardDescription>Entenda o propósito do Tekoha</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm text-muted-foreground">
-            <p>
-              Tekoha organiza demandas e recursos das comunidades indígenas,
-              facilita avisos internos e dá visibilidade rápida no início.
-            </p>
-            <ul className="list-disc space-y-1 pl-4">
-              <li>Demandas: acompanhe o que precisa ser feito.</li>
-              <li>Recursos: admin controla o que existe e o que falta.</li>
-              <li>Avisos: comunicados simples para todos.</li>
-              <li>Perfil: ajuste seu nome e faça logout.</li>
-            </ul>
-            <Button variant="outline" asChild>
-              <Link href="/perfil">
-                Ir para perfil
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
       </div>
+
+      {role === "adm" && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <HelpCircle className="h-5 w-5" />
+                Ajuda
+              </CardTitle>
+              <CardDescription>Entenda o propósito do Tekoha</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm text-muted-foreground">
+              <p>
+                Tekoha organiza demandas e recursos das comunidades indígenas,
+                facilita avisos internos e dá visibilidade rápida no início.
+              </p>
+              <ul className="list-disc space-y-1 pl-4">
+                <li>Demandas: acompanhe o que precisa ser feito.</li>
+                <li>Recursos: controle o que existe e o que falta.</li>
+                <li>Avisos: comunicados simples para todos.</li>
+                <li>Perfil: ajuste seu nome e faça logout.</li>
+              </ul>
+              <Button variant="outline" asChild>
+                <Link href="/perfil">
+                  Ir para perfil
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 type Aviso = {
   id: string;
@@ -96,7 +97,7 @@ export default function EditarAvisoPage() {
       .eq("id", aviso.id);
 
     if (error) {
-      setMessage(error.message);
+      setMessage(translateSupabaseError(error));
       setSaving(false);
       return;
     }

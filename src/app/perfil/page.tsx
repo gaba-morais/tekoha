@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 type Role = "padrao" | "adm";
 
@@ -63,7 +64,7 @@ export default function PerfilPage() {
       .update({ nome })
       .eq("id", userId);
     if (error) {
-      setMessage(error.message);
+      setMessage(translateSupabaseError(error));
       setSaving(false);
       return;
     }

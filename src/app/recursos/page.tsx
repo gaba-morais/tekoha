@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { translateSupabaseError } from "@/lib/utils";
 
 type Role = "padrao" | "adm";
 type Recurso = {
@@ -97,7 +98,7 @@ export default function RecursosPage() {
     if (!confirm(`Remover o recurso "${r.titulo}"?`)) return;
     const { error } = await supabase.from("recursos").delete().eq("id", r.id);
     if (error) {
-      alert(error.message);
+      alert(translateSupabaseError(error));
       return;
     }
     setRecursos((prev) => prev.filter((item) => item.id !== r.id));
