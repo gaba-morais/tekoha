@@ -24,15 +24,15 @@ export default function Home() {
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
             🌿 Tekoha
           </h1>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Uma plataforma criada para apoiar comunidades indígenas na organização coletiva, 
+            gestão de recursos e comunicação interna.
+          </p>
           <p className="text-xl md:text-2xl text-muted-foreground">
             <strong>Tekoha</strong> é uma palavra guarani que significa{" "}
             <span className="text-foreground font-medium">
               "lugar onde vivemos" ou "território"
             </span>
-          </p>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Uma plataforma criada para apoiar comunidades indígenas na organização coletiva, 
-            gestão de recursos e comunicação interna.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
             <Button asChild size="lg" className="text-lg px-8">
